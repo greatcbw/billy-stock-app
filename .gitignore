@@ -4,3 +4,7 @@ venv311/
 __pycache__/
 *.pyc
 memos/app.log
+
+# 개인 보유 내역 / 로그
+portfolio.json
+app.log*
