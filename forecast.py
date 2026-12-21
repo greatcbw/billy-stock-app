@@ -34,7 +34,7 @@ def get_forecast(symbol):
         FDR_OK = _FDR_OK()
         VALID  = 10
         FUTURE = 10
-        is_krx = bool(__import__('re').match(r'^[0-9]{6}$', symbol))
+        is_krx = bool(__import__('re').match(r'^[0-9][0-9A-Z]{5}$', symbol))
 
         end   = datetime.now()
         start = end - timedelta(days=250)

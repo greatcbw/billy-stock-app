@@ -46,7 +46,7 @@ def get_data():
 
     fdr     = _fdr()
     FDR_OK  = _FDR_OK()
-    is_krx  = bool(__import__('re').match(r'^[0-9]{6}$', symbol))
+    is_krx  = bool(__import__('re').match(r'^[0-9][0-9A-Z]{5}$', symbol))
 
     try:
         if interval == 'day':
@@ -197,7 +197,7 @@ def get_news():
 def get_fundamentals():
     symbol = request.args.get('symbol', '')
     market = request.args.get('market', '')
-    is_krx = bool(__import__('re').match(r'^[0-9]{6}$', symbol))
+    is_krx = bool(__import__('re').match(r'^[0-9][0-9A-Z]{5}$', symbol))
     if is_krx:
         tk_test = yf.Ticker(symbol + '.KS')
         yf_sym = symbol + '.KS' if tk_test.fast_info.last_price else symbol + '.KQ'

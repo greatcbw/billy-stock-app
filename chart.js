@@ -412,8 +412,8 @@ function sortCardsInDOM() {
   }));
 
   items.sort((a, b) => {
-    const isKrA = /^[0-9]{6}$/.test(a.symbol);
-    const isKrB = /^[0-9]{6}$/.test(b.symbol);
+    const isKrA = /^[0-9][0-9A-Z]{5}$/.test(a.symbol);
+    const isKrB = /^[0-9][0-9A-Z]{5}$/.test(b.symbol);
 
     if (_sortKey === 'invest') {
       // 투자금액 = avg_price × qty (미국은 × 환율 → 원화 통일)
@@ -589,7 +589,7 @@ async function loadWatchPrices() {
     if (!priceEl || !chgEl) return;
 
     try {
-      const isKrx = /^[0-9]{6}$/.test(item.symbol);
+      const isKrx = /^[0-9][0-9A-Z]{5}$/.test(item.symbol);
       let price = 0, change = 0, changePct = 0, loaded = false;
 
       if (isKrx) {
@@ -800,7 +800,7 @@ function playAlertSound(type) {
 }
 function openHoldingModal(symbol, name) {
   _hmSymbol = symbol;
-  const isKrx = /^[0-9]{6}$/.test(symbol);
+  const isKrx = /^[0-9][0-9A-Z]{5}$/.test(symbol);
   const unit  = isKrx ? '원 (₩)' : '달러 ($)';
   document.getElementById('hm-title').innerHTML =
     `✏️ ${name} 보유정보 <button class="hm-close" onclick="closeHoldingModal()">✕</button>`;
@@ -883,7 +883,7 @@ function updateSnapshot() {
     if (!currPrice) return;   // 가격 미로드 시 스냅샷 계산에서 제외
     const buyAmt  = h.avg_price * h.qty;
     const evalAmt = currPrice * h.qty;
-    const isKrx   = /^[0-9]{6}$/.test(item.symbol);
+    const isKrx   = /^[0-9][0-9A-Z]{5}$/.test(item.symbol);
 
     if (isKrx) {
       krBuy  += buyAmt;
@@ -946,7 +946,7 @@ function savePortfolioSnapshot() {
     if (!currPrice) return;
     const buyAmt  = h.avg_price * h.qty;
     const evalAmt = currPrice   * h.qty;
-    const isKrx   = /^[0-9]{6}$/.test(item.symbol);
+    const isKrx   = /^[0-9][0-9A-Z]{5}$/.test(item.symbol);
     if (isKrx) { krBuy += buyAmt; krEval += evalAmt; }
     else        { usBuy += buyAmt; usEval += evalAmt; }
   });
@@ -1116,7 +1116,7 @@ function loadHoldings() {
     const chgAmt   = (priceReady && chgEl?.dataset?.change) ? parseFloat(chgEl.dataset.change) : null;
     const todayPnl = chgAmt != null ? chgAmt * h.qty : null;
 
-    const isKrx = /^[0-9]{6}$/.test(item.symbol);
+    const isKrx = /^[0-9][0-9A-Z]{5}$/.test(item.symbol);
     const fmtP  = v => isKrx
       ? Math.round(Math.abs(v)).toLocaleString('ko-KR') + '원'
       : '$' + Math.abs(v).toFixed(2);
@@ -1841,7 +1841,7 @@ function applyFilter() {
   document.querySelectorAll('#watch-cards .wc-card').forEach(card => {
     const sym  = card.dataset.symbol || '';
     const isMy = card.dataset.my === '1' || card.classList.contains('my-stock');
-    const isKr = /^[0-9]{6}$/.test(sym);
+    const isKr = /^[0-9][0-9A-Z]{5}$/.test(sym);
     let show = true;
     if      (currentFilter === 'my')    show = isMy;
     else if (currentFilter === 'watch') show = !isMy;
@@ -1961,7 +1961,7 @@ async function showRecentPrices(cid) {
       rows = sorted.slice(0, 22); // 약 1개월
     } else {
       // 데이터 없으면 API 호출
-      const isKrx = /^[0-9]{6}$/.test(w.symbol);
+      const isKrx = /^[0-9][0-9A-Z]{5}$/.test(w.symbol);
       const mkt   = w.market || (isKrx ? 'KOSPI' : 'US');
       const data  = await fetch(`${API}/data?symbol=${w.symbol}&interval=day&market=${encodeURIComponent(mkt)}`).then(r=>r.json());
       const sorted = [...data].sort((a,b)=>{
@@ -1981,7 +1981,7 @@ async function showRecentPrices(cid) {
 
 function renderRpTable(rows, w) {
   const tbody = document.getElementById('rp-tbody');
-  const isKrx = /^[0-9]{6}$/.test(w?.symbol || '');
+  const isKrx = /^[0-9][0-9A-Z]{5}$/.test(w?.symbol || '');
   tbody.innerHTML = '';
 
   rows.forEach((d, i) => {
@@ -2155,7 +2155,7 @@ function calcMA(data, period) {
 
 async function checkCross(symbol, market) {
   try {
-    const isKrx = /^[0-9]{6}$/.test(symbol);
+    const isKrx = /^[0-9][0-9A-Z]{5}$/.test(symbol);
     const mkt   = market || (isKrx ? 'KOSPI' : 'US');
     const url   = `${API}/data?symbol=${symbol}&interval=day&market=${encodeURIComponent(mkt)}`;
     const raw   = await fetch(url).then(r => r.json());
@@ -2581,7 +2581,7 @@ function openPopup(name, symbol, market = '기타') {
   };
 
   // 한국 주식이면 KIS 실시간 패널 활성화
-  const isKrx = !symbol.includes('.') && /^[0-9]{6}$/.test(symbol);
+  const isKrx = !symbol.includes('.') && /^[0-9][0-9A-Z]{5}$/.test(symbol);
   const isUs  = market === 'S&P500' || market === 'NYSE' || market === 'NASDAQ' ||
                 market === 'ETF(미국)' || symbol.includes('.') === false && !isKrx &&
                 /^[A-Z]{1,5}$/.test(symbol);
@@ -3970,7 +3970,7 @@ function openObModal(cid, tab) {
 
   // 타이머 시작
   clearInterval(obModalTimer);
-  const isKrxModal = /^[0-9]{6}$/.test(w.symbol);
+  const isKrxModal = /^[0-9][0-9A-Z]{5}$/.test(w.symbol);
   if (isKrxModal) {
     if (showOb) fetchKisOrderbookModal(cid, w.symbol);
     if (showTick && w.kisWs && w.kisWs.readyState === 1) w.mirrorTick = true;
@@ -4190,7 +4190,7 @@ function deleteCard(symbol, isMy, name) {
 ══════════════════════════════════ */
 function buildCard(item) {
   const mc      = mktCls(item.market);
-  const isKr    = /^[0-9]{6}$/.test(item.symbol);
+  const isKr    = /^[0-9][0-9A-Z]{5}$/.test(item.symbol);
   const ctyCls  = isKr ? ' kr-card' : ' us-card';
   const card    = document.createElement('div');
   card.className = 'wc-card' + (item._my ? ' my-stock' : '') + ctyCls;
@@ -4667,7 +4667,7 @@ function renderDualPanes() {
   _editingStocks.forEach(sym => {
     // 종목 코드(sym)를 가지고 내 리스트에서 이름 찾기
     const stockInfo = uniqueStocks.find(x => x.symbol === sym) || { name: '알 수 없음', market: '기타' };
-    const isKr = /^[0-9]{6}$/.test(sym); // 6자리 숫자면 한국 주식
+    const isKr = /^[0-9][0-9A-Z]{5}$/.test(sym); // 6자리 숫자면 한국 주식
     const countryClass = isKr ? 'kr-card' : 'us-card'; // 한국 파랑, 미국 빨강 테두리
     
     const div = document.createElement('div');
@@ -4694,7 +4694,7 @@ function renderDualPanes() {
     // 검색어 필터링 (이름이나 코드에 검색어가 포함되어 있는지)
     if (searchKeyword && !stock.name.toLowerCase().includes(searchKeyword) && !stock.symbol.toLowerCase().includes(searchKeyword)) return;
 
-    const isKr = /^[0-9]{6}$/.test(stock.symbol);
+    const isKr = /^[0-9][0-9A-Z]{5}$/.test(stock.symbol);
     const countryClass = isKr ? 'kr-card' : 'us-card';
     
     const div = document.createElement('div');
