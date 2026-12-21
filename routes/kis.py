@@ -66,11 +66,20 @@ def kis_price():
         import yfinance as yf
         import pandas as pd
         print(f"[DEBUG] Fallback 시작: {symbol}")
-        yf_symbol = f"{symbol}.KS"
-        tk = yf.Ticker(yf_symbol)
-        if not tk.fast_info.last_price:
-            yf_symbol = f"{symbol}.KQ"
-            tk = yf.Ticker(yf_symbol)
+        # 코스피(.KS) → 코스닥(.KQ) 순으로 시도.
+        # 최신 yfinance는 해당 시장에 없는 종목이면 가격이 비는 대신 KeyError 등을 던지므로
+        # 예외도 "이 접미사는 아님"으로 처리해 다음 시장으로 넘어간다.
+        tk = None
+        for suffix in ('.KS', '.KQ'):
+            try:
+                cand = yf.Ticker(f"{symbol}{suffix}")
+                if cand.fast_info.last_price:
+                    tk = cand
+                    break
+            except Exception as e:
+                print(f"[DEBUG] {symbol}{suffix} 조회 실패: {type(e).__name__}")
+        if tk is None:
+            return jsonify({'error': f'{symbol} 시세를 찾을 수 없습니다 (KOSPI/KOSDAQ)'}), 404
         info = tk.fast_info
         hist = tk.history(period='2d')
         price = float(info.last_price or 0)
